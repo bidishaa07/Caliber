@@ -1,0 +1,71 @@
+name: PartBridge CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Match checkout object format
+        working-directory: .
+        shell: bash
+        run: |
+          if [ "${#GITHUB_SHA}" -eq 64 ]; then
+            echo "GIT_DEFAULT_HASH=sha256" >> "$GITHUB_ENV"
+          else
+            echo "GIT_DEFAULT_HASH=sha1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python tests/test_partbridge.py
+      - run: python tests/test_industrial_routes.py
+      - run: python tests/test_enterprise_algorithms.py
+      - run: python tests/test_data_modernization.py
+      - run: python tests/test_security_hardening.py
+      - run: python tests/test_industrial_search.py
+      - run: python tests/test_supplier_intelligence.py
+      - run: python tests/test_procurement_engine.py
+      - run: python tests/test_maintenance_engine.py
+      - run: python tests/test_inventory_intelligence.py
+      - run: python tests/test_spend_intelligence.py
+      - run: python tests/test_multimodal_ai.py
+      - run: python tests/test_erp_gateway.py
+      - run: python tests/test_failure_recovery.py
+      - run: python tests/test_ttl_cache.py
+      - run: python tests/test_system_integration.py
+      - run: python tests/test_global_auth_guard.py
+
+  frontend-tests-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Match checkout object format
+        working-directory: .
+        shell: bash
+        run: |
+          if [ "${#GITHUB_SHA}" -eq 64 ]; then
+            echo "GIT_DEFAULT_HASH=sha256" >> "$GITHUB_ENV"
+          else
+            echo "GIT_DEFAULT_HASH=sha1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
